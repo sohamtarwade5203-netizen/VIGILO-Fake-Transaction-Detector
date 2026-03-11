@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIGILO // Fake Transaction Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Initial Full Screen Loader -->
+    <!-- Initial Full Screen Loader -->
+    <div id="initialLoader" class="initial-loader">
+        <div class="cyber-hud">
+            <div class="cyber-spinner-container">
+                <div class="cyber-spinner-ring"></div>
+                <div class="cyber-spinner-core"></div>
+            </div>
+            <div class="cyber-text-container">
+                <div id="bootText" class="cyber-text"></div>
+                <div class="cyber-cursor">_</div>
+            </div>
+            <div class="cyber-scan-line"></div>
+        </div>
+    </div>
+
+    <div class="ambient-background">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="container">
+        <header>
+            <h1>VIGILO</h1>
+            <p>Fake Transaction Detector // Hybrid AI Intelligence</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-content">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p>Drag & Drop CSV here or <a href="#" class="upload-link">Click to Upload</a></p>
+                    <input type="file" id="fileInput" accept=".csv" hidden>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="analyzeBtn" class="btn-primary" disabled>Analyze Transactions</button>
+                <button id="requirementsBtn" class="btn-secondary-outline">CSV Requirements</button>
+                <a href="/live" class="btn-secondary-outline">
+                    🚀 LAUNCH LIVE ANALYZER
+                </a>
+            </div>
+
+            <div id="terminalLoader" class="cyber-loader-overlay" style="display: none;">
+                <div class="cyber-hud-small">
+                    <div class="cyber-spinner-small"></div>
+                    <div class="cyber-text-container-small">
+                        <div id="terminalLoaderText" class="cyber-text-small"></div>
+                        <div class="cyber-cursor">_</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+        </div>
+
+        <div id="results" class="results" style="display: none;">
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <p id="progressText">
+                    <span id="streamingIndicator" class="streaming-indicator" style="display: none;"></span>
+                    Analyzing: 0 / 0 transactions
+                </p>
+            </div>
+            <b></b>
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total Transactions</h3>
+                    <span id="totalTxns">0</span>
+                </div>
+                <div class="summary-card">
+                    <h3>Anomalous Transactions</h3>
+                    <span id="anomalousTxns">0</span>
+                </div>
+                <div class="summary-card">
+                    <h3>Anomaly Rate</h3>
+                    <span id="anomalyRate">0%</span>
+                </div>
+                <div class="summary-card">
+                    <h3>Average Amount</h3>
+                    <span id="avgAmount">₹0</span>
+                </div>
+                <div class="summary-card">
+                    <h3>Most Active User</h3>
+                    <span id="activeUser">N/A</span>
+                </div>
+            </div>
+
+            <div class="filters-section">
+                <div class="filter-controls">
+                    <label>
+                        <input type="checkbox" id="showAnomalousOnly"> Show Anomalous Only
+                    </label>
+                    <input type="text" id="searchInput" placeholder="Search by User ID..." class="search-input">
+                    <select id="sortSelect" class="sort-select">
+                        <option value="">Sort by...</option>
+                        <option value="amount">Amount</option>
+                        <option value="final_score">Score</option>
+                        <option value="status">Status</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="charts">
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="anomalyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h3>Transaction Details</h3>
+                <div class="action-buttons">
+                    <button id="downloadBtn" class="btn-secondary">EXPORT ANOMALY LOGS (CSV)</button>
+                    <button id="downloadReportBtn" class="btn-secondary">COMPILE INTELLIGENCE DOSSIER (PDF)</button>
+                </div>
+
+                <!-- NEW: Investigative Discovery Legend -->
+                <div class="investigative-guide">
+                    <div class="guide-item">
+                        <span class="guide-tag user">USER ID</span>
+                        <span class="guide-text">Click to view <b>Profile History & Risk Stats</b></span>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-tag score">FINAL SCORE</span>
+                        <span class="guide-text">Click for <b>Algorithm Math & Weights</b></span>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-tag status">STATUS</span>
+                        <span class="guide-text">Click for <b>AI Investigator (Why?)</b></span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User ID</th>
+                                <th>Amount</th>
+                                <th>Timestamp</th>
+                                <th>Final Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for row details -->
+        <div id="detailsModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close">&times;</span>
+                    <h2>Transaction Details</h2>
+                </div>
+                <div id="modalBody" class="modal-inner-body"></div>
+            </div>
+        </div>
+
+        <!-- Modal for User Profile -->
+        <div id="userProfileModal" class="modal" style="display: none;">
+            <div class="modal-content user-profile-content">
+                <div class="profile-header">
+                    <span class="close-profile">&times;</span>
+                    <h2>🕵️ User Dossier</h2>
+                    <div id="userRiskBadge" class="risk-badge"></div>
+                </div>
+                <div id="userProfileBody" class="modal-inner-body"></div>
+            </div>
+        </div>
+
+        <!-- CSV Requirements Modal -->
+        <div id="requirementsModal" class="modal" style="display: none;">
+            <div class="cyber-modal-content">
+                <div class="cyber-modal-header">
+                    <h3>DATA_INGESTION_PROTOCOLS</h3>
+                    <span class="close-requirements cyber-close">&times;</span>
+                </div>
+                <div class="cyber-modal-body">
+                    <p class="cyber-instruction">> UPLOAD_FORMAT: .CSV</p>
+                    <p class="cyber-instruction">> REQUIRED_SCHEMA:</p>
+                    <ul class="cyber-list">
+                        <li><span>transaction_id</span> <small>// Unique ID</small></li>
+                        <li><span>user_id</span> <small>// User Identifier</small></li>
+                        <li><span>recipient_id</span> <small>// Recipient Identifier</small></li>
+                        <li><span>amount</span> <small>// Transaction Value</small></li>
+                        <li><span>timestamp</span> <small>// ISO 8601 Format</small></li>
+                        <li><span>location</span> <small>// Geo Location</small></li>
+                    </ul>
+                    <p class="cyber-instruction">> NOTE: EXTRA_FIELDS_DISCARDED</p>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn-primary-small close-requirements">CLOSE_PROTOCOL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Error Modal -->
+        <div id="terminalErrorModal" class="modal" style="display: none;">
+            <div class="cyber-modal-content error-mode">
+                <div class="cyber-modal-header">
+                    <h3 class="text-danger">SYSTEM_CRITICAL_ERROR</h3>
+                    <!-- Close button handled by script via ID usually, but adding visual close is good -->
+                </div>
+                <div class="cyber-modal-body">
+                    <p class="cyber-instruction text-danger">> UPLOAD_SEQUENCE_FAILED</p>
+                    <p class="cyber-instruction">> DIAGNOSTIC_REPORT:</p>
+                    <div id="terminalErrorList" class="cyber-error-log"></div>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button id="closeTerminalBtn" class="btn-error-small">ACKNOWLEDGE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Modal Removed: Replaced by Live Analyzer Page -->
+
+        <!-- Fake Bank Alert Overlay (Fixed Position) -->
+        <!-- <div id="bankAlert" class="bank-alert">
+            <div class="bank-alert-header">
+                <span>⚠️ SECURITY ALERT</span>
+                <span class="alert-time">JUST NOW</span>
+            </div>
+            <div class="bank-alert-body">
+                <div class="bank-icon">🏦</div>
+                <div class="bank-text">
+                    <strong>Suspicious Transaction Blocked</strong>
+                    <p>Unauthorized activity detected.</p>
+                    <div class="ai-tag">Detected by AI Anomaly Detection Engine</div>
+                </div>
+            </div>
+        </div> -->
+
+
+        <!-- Global Flash Overlay -->
+        <div id="flashOverlay"
+            style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; opacity: 0; transition: opacity 0.1s; z-index: 1999;">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>
+</body>
+
+</html>
